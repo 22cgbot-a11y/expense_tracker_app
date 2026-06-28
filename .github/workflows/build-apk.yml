@@ -1,0 +1,41 @@
+name: Build Flutter APK
+
+on:
+  push:
+    branches:
+      - main
+      - master
+  workflow_dispatch: # Allows you to manually trigger the build
+
+jobs:
+  build:
+    name: Build APK
+    runs-on: ubuntu-latest # Uses a pristine, high-memory Linux cloud server
+
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17' # Java 17 is rock-solid for Android cloud builds
+
+      - name: Set up Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: 'stable'
+          cache: true
+
+      - name: Get Dependencies
+        run: flutter pub get
+
+      - name: Build Release APK
+        run: flutter build apk --release
+
+      - name: Upload APK File
+        uses: actions/upload-artifact@v4
+        with:
+          name: expense-tracker-apk
+          path: build/app/outputs/flutter-apk/app-release.apk
